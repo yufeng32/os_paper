@@ -1,0 +1,64 @@
+[case] mode=B goroutines=10 1 goroutine blocked acquiring a leaked flow-control token
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [select (no cases)]:
+main.finish({0x5a61d0, 0x1}, 0x0, {0x4fd032, 0x39})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:102 +0x188
+main.caseGrpc1850({0x5a61d0, 0x1})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:176 +0xb5
+main.main()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:42 +0x2c5
+
+goroutine 19 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 20 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 21 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 22 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 23 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 24 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 25 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 26 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 5 [chan receive]:
+main.caseGrpc1850.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:173 +0x1f
+created by main.caseGrpc1850
+	D:/OSproject/os_paper/scripts/dynamic/main.go:172 +0x8e

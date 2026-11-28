@@ -1,0 +1,1 @@
+[case] mode=A goroutines=10 1 goroutine blocked receiving a message that is never sent

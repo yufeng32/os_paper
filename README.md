@@ -21,7 +21,7 @@ Our CS340 Operating Systems project studies **Understanding Real-World Concurren
 
 **Behaviour totals match; the exclusive root-cause taxonomy is only partially recovered.** One Kubernetes blocking record marks both root-cause flags as 1. Our root-cause columns count original flags independently, so they overlap; they do not describe 172 distinct bugs. Two BoltDB records use issue IDs rather than full hashes and are retained. No label is changed to match the paper. See [full comparison](results/table5/comparison.md) and [anomalies](results/table5/anomalies.csv).
 
-### Table 6 — blocking-bug root causes (all 30 cells match)
+### Table 6 — blocking-bug root causes (all 36 cells match)
 
 | App | Mutex | RWMutex | Wait | Chan | Chan w/ | Lib | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -60,6 +60,10 @@ The detector fires only when **all** goroutines are asleep. Each case runs in tw
 | **Total** | **21 / 2 (9.5%)** | **8 / 3 (37.5%)** | **8 / 7 (87.5%)** |
 
 **Partially supported.** The paper's qualitative claim (the detector finds only a minority, and fails for background-leak and non-Go-primitive cases) is reproduced; the exact 2/21 rate is not, because the two cases the paper's detector caught (BoltDB#392/#240) have no patch in the pinned dataset and could not be reconstructed. The A→B gap (3→7) isolates the detector's all-asleep precondition. Details and per-case verdicts in [runtime comparison](results/runtime/comparison.md).
+
+### Extension — background-goroutine noise (Week 4)
+
+One factor: unrelated background goroutines present during each case. Eight **blocked** goroutines leave detection unchanged (A 3/8, B 7/8); eight **runnable** goroutines drop both to **0/8**, including B's forced mode. A supplementary check shows **one** runnable goroutine is already enough in every tested cell. The operative condition is "no runnable goroutine", not "no extra goroutine", and B is a quiet-environment diagnostic rather than a production rate. 144 executions, 3 runs per cell; see [extension comparison](results/extension/noise/comparison.md).
 
 ### Non-blocking static audit (Tables 9–11)
 
@@ -107,6 +111,8 @@ python -m venv .venv
 
 ```sh
 .venv/Scripts/python.exe scripts/dynamic/run_all.py            # builds + runs 8 cases x 2 modes x 3 -> results/runtime/
+.venv/Scripts/python.exe scripts/dynamic/run_noise.py          # extension: 8 cases x 2 modes x 3 noises x 3 -> results/extension/noise/
+.venv/Scripts/python.exe scripts/dynamic/run_noise_threshold.py # extension: one-runnable-goroutine check -> threshold.csv
 ```
 
 `b01` (`kubernetes#35672`, a supplementary case outside the 21-bug set) has its own reproducer in `scripts/dynamic/b01-listwatch/` and results in `results/runtime/b01/`.
@@ -139,6 +145,7 @@ results and observations accompany detector rates. See the measured
 | `results/table6/` | Table 6 audit: per-app root causes, `records_detail.csv`, `comparison.md`, `edge_cases.md` |
 | `results/table7/` | Table 7 audit: cause × fix cross-tab, `comparison.md` |
 | `results/runtime/` | Table 8: `candidates.csv`, `raw_results.csv`, `summary.csv`, `comparison.md`, one log per run |
+| `results/extension/noise/` | Week 4 extension: 144 runs under none/blocked/runnable noise, `aggregate.csv`, `summary.csv`, `threshold.csv`, `comparison.md`, one log per run |
 | `scripts/dynamic/b01-listwatch/` + `results/runtime/b01/` | Supplementary b01 case (`kubernetes#35672`): reproducer and 3-run buggy/fixed logs |
 | `results/nonblocking/table9/`, `table10/`, `table11/` | Full static audit of the 86 non-blocking records |
 | `results/nonblocking/runtime/` | Natural non-blocking experiment: manifest, environment, raw results, per-batch comparison and archived logs |

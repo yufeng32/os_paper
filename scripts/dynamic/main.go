@@ -27,7 +27,10 @@ func main() {
 	}
 	caseID := flag.String("case", "", "case id")
 	mode := flag.String("mode", "A", "A=natural behaviour, B=force all-asleep")
+	noise := flag.String("noise", "none", "background goroutine noise: none|blocked|runnable")
+	noiseN := flag.Int("noise-n", 8, "number of background goroutines")
 	flag.Parse()
+	startNoise(*noise, *noiseN)
 	switch *caseID {
 	case "docker_17176":
 		caseDocker17176(*mode)
@@ -49,6 +52,44 @@ func main() {
 		fmt.Fprintf(os.Stderr, "unknown case %q\n", *caseID)
 		os.Exit(2)
 	}
+}
+
+// startNoise spawns unrelated background goroutines before the case starts.
+//   - blocked: each goroutine blocks on a channel that is never closed (asleep).
+//   - runnable: each goroutine yields in a loop (runnable; never lets the runtime
+//     observe "all goroutines are asleep").
+//
+// This is the single factor varied by the Week 4 extension.
+func startNoise(kind string, n int) {
+	if kind == "none" || n <= 0 {
+		return
+	}
+	var ready sync.WaitGroup
+	ready.Add(n)
+	switch kind {
+	case "blocked":
+		ch := make(chan struct{})
+		for i := 0; i < n; i++ {
+			go func() {
+				ready.Done()
+				<-ch
+			}()
+		}
+	case "runnable":
+		for i := 0; i < n; i++ {
+			go func() {
+				ready.Done()
+				for {
+					runtime.Gosched()
+				}
+			}()
+		}
+	default:
+		fmt.Fprintf(os.Stderr, "unknown noise %q\n", kind)
+		os.Exit(2)
+	}
+	ready.Wait()
+	time.Sleep(10 * time.Millisecond)
 }
 
 // finish prints a one-line result to stderr, then decides how this mode should end:

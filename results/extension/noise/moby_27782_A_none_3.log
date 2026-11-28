@@ -1,0 +1,16 @@
+[case] mode=A goroutines=2 consumer waits for a later event while the producer is blocked sending an earlier one
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [chan receive]:
+main.finish({0x5a61c8, 0x1}, 0x1, {0x4fd866, 0x55})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:105 +0x179
+main.caseMoby27782({0x5a61c8, 0x1})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:203 +0xa5
+main.main()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:46 +0x2f8
+
+goroutine 6 [chan send]:
+main.caseMoby27782.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:198 +0x29
+created by main.caseMoby27782
+	D:/OSproject/os_paper/scripts/dynamic/main.go:197 +0x76

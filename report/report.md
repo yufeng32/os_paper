@@ -1,12 +1,12 @@
 # Reproducing *Understanding Real-World Concurrency Bugs in Go* at Reduced Scale
 
 **CS340 Operating Systems — Research Paper Replication**
-Group: 1240029057 陈钰丰 (yufeng32), 1240026499 沈漠 (woshimoshen), 1240026895 章钧钧 (siriuszhang06-wq), + one member.
-**Status:** Week 3 draft with a 2026-11-24 non-blocking addition. The separate one-factor Extension (Section 5) remains pending; adding non-blocking coverage does not complete that extension.
+Group: 1240029057 陈钰丰 (yufeng32), 1240026499 沈默 (woshimoshen), 1240026895 章钧钧 (siriuszhang06-wq), 1240029367 邵杰 (shao248).
+**Status:** Week 4 final draft (2026-11-29). Non-blocking results are integrated; the one-factor Extension is complete (Section 5); raw and summarised results are in `results/extension/noise/`.
 
 ## Abstract
 
-We reproduce selected results of Tu et al., *Understanding Real-World Concurrency Bugs in Go* (ASPLOS 2019), using a pinned annotation audit and standalone bug-pattern reconstructions. Table 5's behaviour totals match, while one root-cause margin retains a documented source discrepancy. Tables 6–7 and 9–11 match cell-for-cell. In the eight-case blocking experiment, the built-in detector reports three cases naturally and seven when every goroutine is forced asleep; the paper reports two of 21. The non-blocking addition assesses 23 workbook-flagged candidate commits through buggy/fixed programs. Across 27,600 executions, 14 candidates show target behavioral failures and eight show only target races; one historical timer candidate remains unobserved. Each of three 100-run batches reports target races for 18/23 candidates, with all fixed controls clean. The paper's Table 12 used 20 cases and detected 10. Different cohort membership, reconstructed workloads and library behavior prevent exact-rate comparison. Every result traces to a script and retained log; neither runtime experiment builds the complete historical applications.
+We reproduce selected results of Tu et al., *Understanding Real-World Concurrency Bugs in Go* (ASPLOS 2019), using a pinned annotation audit and standalone bug-pattern reconstructions. Table 5's behaviour totals match, while one root-cause margin retains a documented source discrepancy. Tables 6–7 and 9–11 match cell-for-cell. In the eight-case blocking experiment, the built-in detector reports three cases naturally and seven when every goroutine is forced asleep; the paper reports two of 21. The non-blocking addition assesses 23 workbook-flagged candidate commits through buggy/fixed programs. Across 27,600 executions, 14 candidates show target behavioral failures and eight show only target races; one historical timer candidate remains unobserved. Each of three 100-run batches reports target races for 18/23 candidates, with all fixed controls clean. The paper's Table 12 used 20 cases and detected 10. Different cohort membership, reconstructed workloads and library behavior prevent exact-rate comparison. A one-factor extension varies unrelated background goroutines: eight blocked goroutines leave natural detection at 3/8 and forced detection at 7/8, while eight runnable goroutines drop both to 0/8; one runnable goroutine is already sufficient in every tested detection cell. The operative condition is therefore the absence of any runnable goroutine, not merely the absence of application progress. Every result traces to a script and retained log; neither runtime experiment builds the complete historical applications.
 
 ## 1. Introduction and Claims
 
@@ -52,6 +52,7 @@ Table 5, 6, 7 reuse the same inclusion rule (`scripts/analyze.py: parse_rows`), 
 
 - Static audits: the pinned workbook, verified byte-for-byte by SHA-256.
 - Runtime (Table 8): 8 of the 21 blocking bugs marked `Reproduced? = 1`, chosen to span Mutex (2), Chan (3), Chan w/ (2) and Messaging Lib (1). Each case is a standalone Go program that keeps only the buggy control flow extracted from the fix-commit patch.
+- Runtime (extension): the same 8 cases with no, 8 blocked or 8 runnable background goroutines, A/B, 3 runs per cell (144 executions); same Go binary and 8 s timeout.
 - Runtime (non-blocking): 23 candidate commits, with 13 traditional, 4 anonymous-function, 2 shared-library and 4 channel labels. The paper has only one channel case in its 20-case sample. Each reconstructed case has buggy/fixed variants under ordinary and `-race` builds. Three batches each use 100 independent process runs per combination (27,600 total); controlled diagnostics are separate. Eight same-combination repetitions can overlap, each with GOMAXPROCS=2. GORACE removes the exit delay after workers have joined. These settings are recorded and are deviations from the historical experiment.
 
 ### 2.4 Deviations
@@ -73,7 +74,7 @@ Table 5, 6, 7 reuse the same inclusion rule (`scripts/analyze.py: parse_rows`), 
 
 Behaviour totals match (85 blocking, 86 non-blocking). Root-cause marginals: 106 shared-memory (paper 105, +1) and 66 message-passing. The +1 is one Kubernetes record with both root-cause flags set, retained rather than repaired.
 
-### 3.2 Table 6 — blocking root causes (30/30 cells match)
+### 3.2 Table 6 — blocking root causes (36/36 cells match)
 
 Total: Mutex 28, RWMutex 5, Wait 3, Chan 29, Chan w/ 16, Lib 4 = 85. Message passing (Chan 29 + Chan w/ 16 + Lib 4 = 49) is 58% of blocking bugs — Observation 3 reproduced. See `results/table6/comparison.md`.
 
@@ -141,20 +142,24 @@ verification confirms every matrix cell, classification and case summary.
 
 ### 3.7 Traceability
 
-| Result | Script | Output | Command |
-| --- | --- | --- | --- |
-| Table 5 | `run.py`, `scripts/analyze.py` | `results/table5/` | `.venv/Scripts/python.exe run.py` |
-| Tables 6–7 | `scripts/analyze_table6_7.py` | `results/table6/`, `results/table7/` | `.venv/Scripts/python.exe scripts/analyze_table6_7.py` |
-| Table 8 | `scripts/dynamic/run_all.py` | `results/runtime/` | `.venv/Scripts/python.exe scripts/dynamic/run_all.py` |
-| Tables 9–11 | `scripts/analyze_nonblocking.py` | `results/nonblocking/table9/`, `table10/`, `table11/` | `.venv/Scripts/python.exe scripts/analyze_nonblocking.py` |
-| Table 12 comparison | `scripts/dynamic/nonblocking/run.py` | `results/nonblocking/runtime/` | `.venv/Scripts/python.exe scripts/dynamic/nonblocking/run.py` |
+| Result | Script | Output |
+| --- | --- | --- |
+| Table 5 | `run.py`, `scripts/analyze.py` | `results/table5/` |
+| Tables 6–7 | `scripts/analyze_table6_7.py` | `results/table6/`, `results/table7/` |
+| Table 8 | `scripts/dynamic/run_all.py` | `results/runtime/` |
+| Tables 9–11 | `scripts/analyze_nonblocking.py` | `results/nonblocking/table9/`, `table10/`, `table11/` |
+| Table 12 comparison | `scripts/dynamic/nonblocking/run.py` | `results/nonblocking/runtime/` |
+| Extension (background noise) | `scripts/dynamic/run_noise.py`, `run_noise_threshold.py` | `results/extension/noise/` |
+
+Commands are listed in [`README.md`](../README.md); every script writes only within its
+stated output directory.
 
 ## 4. Analysis of Discrepancies
 
 ### 4.1 Claim verdicts
 
 - **C1: supported.** Tables 5 (behaviour), 6 and 7 recover exactly; the single Table 5 root-cause discrepancy is a documented dual-flag record, not an error.
-- **C2: partially supported.** The qualitative claim (the detector misses most blocking bugs) holds; the exact 2/21 rate does not transfer at this scale.
+- **C2: partially supported.** The qualitative claim (the detector misses most blocking bugs) holds; the exact 2/21 rate does not transfer at this scale. The Week 4 extension (Section 5) shows why the precondition is fragile: one runnable background goroutine is enough to suppress detection in every tested cell.
 - **C3: supported as an annotation audit.** All 108 non-total cells across Tables 9–11 match; source classifications are not independently revalidated.
 - **C4: partially supported for reconstructed workloads.** Four observed non-blocking mechanisms have no target race warning, but the exact original 10/20 detector result is not reproduced. The differing cohort and workloads prevent a direct accuracy comparison.
 
@@ -176,15 +181,108 @@ runs; `model_validation/` preserves 1,200 scalar-model validation runs. The
 interrupted composite-header attempt, including the rejected output identity,
 is retained separately under `preliminary/` and excluded from final statistics.
 
+For the extension, `results/extension/noise/` contains 144 per-run logs,
+`raw_results.csv`, `summary.csv`, `aggregate.csv`, the per-case table in
+`comparison.md`, and `threshold.csv` for the ten-cell one-runnable-goroutine check.
+
 ### 4.4 Limitations
 
 - Pattern-level reconstruction omits the applications' surrounding logic and timing; it shows that a bug **can** block, not how often it does in production.
 - 8 of 21 cases; two of the paper's detected cases are unreconstructable here.
 - The non-blocking addition reconstructs patterns rather than original applications. Its 23 candidate records differ from the paper's 20-case detector sample, and its seed values do not reproduce OS scheduling. A candidate with no observed error or target warning is not an established detector miss.
+- The extension's background goroutines are synthetic and run on one machine; it shows that the detector's precondition is easy to break, not how often a particular production service would suppress a report.
 
-## 5. Extension (Week 4 — pending)
+## 5. Extension — background-goroutine noise
 
-One controlled experiment beyond the paper, changing a single factor. Candidate: re-run the same blocking cases on a different Go toolchain version (or a second, independent detector) on the same machine and workload, and interpret the effect on the detection rate. To be completed in Week 4 with results in `results/extension/`.
+### 5.1 Question
+
+The paper states that the built-in deadlock detector fires only when all goroutines are
+asleep. The existing A/B experiment already shows that forcing `main` to block turns
+three natural detections into seven. The extension asks a narrower question:
+
+> Is the operative condition "no other goroutine exists" or "no **runnable** goroutine
+> exists" — and how little unrelated runnable work is enough to suppress the detector?
+
+A production Go process normally has background goroutines. If one runnable background
+goroutine is enough, the detector's quiet-test-environment assumption is fragile, and
+"not detected" cannot be read as "no deadlock".
+
+### 5.2 Design
+
+One factor is varied: the kind of unrelated background goroutines started before the
+case runs. Everything else is held fixed: the same 8 cases, modes A and B, 3 runs per
+cell, 8 s timeout, Go 1.20.14 and the same machine.
+
+| noise | spawned before the case | scheduler state |
+| --- | --- | --- |
+| `none` | nothing | baseline |
+| `blocked` | 8 goroutines blocked forever on a channel | asleep |
+| `runnable` | 8 goroutines yielding in a loop | runnable |
+
+Matrix: 8 cases × 2 modes × 3 noise kinds × 3 runs = **144 executions**. A cell counts as
+detected only when all three runs contain `fatal error: all goroutines are asleep -
+deadlock!`.
+
+### 5.3 Result
+
+| mode | none | blocked (8) | runnable (8) |
+| --- | ---: | ---: | ---: |
+| **A (natural)** | **3/8** | **3/8** | **0/8** |
+| **B (forced all-asleep)** | **7/8** | **7/8** | **0/8** |
+
+All 144 cells are deterministic: every detected cell is 3/3 and every non-detected cell
+is 0/3. `blocked` noise leaves both modes unchanged; `runnable` noise removes every
+detection, including B's forced mode. The four A-mode background-leak cases exit cleanly
+in all three noise conditions; the three A-mode circular deadlocks are detected under
+`none` and `blocked` but only hang under `runnable`; `moby_256` hangs in every cell
+because its block is on OS pipe I/O, not a Go primitive.
+
+A supplementary check used **one** runnable goroutine (`-noise-n 1`) in the ten cells
+where a detection was observable (three A-mode deadlocks and the seven B-mode cases with
+a detection baseline). All ten were not detected. One runnable background goroutine is
+therefore already sufficient in every tested cell; eight was a conservative choice.
+
+### 5.4 Interpretation
+
+1. **The condition is "no runnable goroutine", not "no extra goroutine".** Eight extra
+   goroutines that are asleep change nothing. This rules out the simpler explanation that
+   any additional goroutine breaks the detector.
+2. **B is not a robust upper bound.** B's 7/8 depends on a quiet process. Add one
+   runnable, unrelated goroutine and B falls to 0/8 even though `main` is still blocked
+   on `select{}`. The forced mode is a diagnostic of the precondition, not a production
+   detection rate.
+3. **The precondition is easy to break.** A single background goroutine that never blocks
+   is sufficient in all tested cells. A service with a metrics loop, keepalive or busy
+   worker can therefore mask a deadlock from this detector.
+4. **Relation to the paper.** The paper states the all-asleep limitation qualitatively.
+   The extension turns it into a controlled manipulation with a quantified collapse
+   (A 3/8 → 0/8, B 7/8 → 0/8) and separates runnable from blocked background work. It
+   does not revise the paper's 2/21 rate or our 3/8 natural rate; it explains one
+   mechanism by which either rate can be environment-dependent.
+5. **"Not detected" is not "no bug".** In the `runnable` cells the process still hangs,
+   but the detector stays silent. The absence of a report is an observation about the
+   detector's precondition, not about the program's correctness.
+
+### 5.5 Limitations
+
+The noise goroutines are synthetic and do no real work; the experiment shows that the
+precondition is fragile, not how often a particular production service would suppress
+the detector. The reconstruction is pattern-level (8 cases, one machine, 8 s timeout),
+and the threshold check used one run per cell rather than the full 3-run matrix. These
+limits are stated rather than hidden; the direction of the result is clear even if the
+production frequency is not.
+
+### 5.6 Traceability
+
+`scripts/dynamic/run_noise.py` builds the same binary and runs the 144-cell matrix into
+`results/extension/noise/`, with `raw_results.csv`, `summary.csv`, `aggregate.csv`,
+`threshold.csv`, `comparison.md` and one log per execution. The supplementary
+`threshold.csv` is reproduced by `scripts/dynamic/run_noise_threshold.py`. Commands:
+
+```sh
+.venv/Scripts/python.exe scripts/dynamic/run_noise.py
+.venv/Scripts/python.exe scripts/dynamic/run_noise_threshold.py
+```
 
 ## 6. Conclusion
 
@@ -194,7 +292,10 @@ retained. The blocking detector experiment reproduces the all-asleep and I/O
 boundaries on a reduced subset. The non-blocking reconstructions demonstrate
 both target data races and observable failures outside race detection, while
 one historical timer candidate remains unobserved. Cohort, workload and library
-differences prevent reproducing the original detector rates exactly.
+differences prevent reproducing the original detector rates exactly. The Week 4 extension
+sharpens the detector boundary: adding a single unrelated runnable goroutine suppresses
+both natural and forced detection, so the precondition is the absence of runnable work,
+not merely the absence of application progress.
 **Overall verdict: partially reproduced.**
 
 ### Lessons learned
@@ -203,15 +304,25 @@ differences prevent reproducing the original detector rates exactly.
 2. Reproducing a detector evaluation requires reconstructing the blocking condition, and Go's detector only speaks when every goroutine is asleep — a precondition easy to overlook and easy to accidentally satisfy with a spurious `main` block.
 3. Missing patches (two BoltDB cases) can remove exactly the cases that matter, and must be reported as a deviation rather than hidden.
 4. A non-blocking failure and a data-race report are different observations. Lost notifications, invalid channel operations and transaction-order violations require their own symptom checks, while an unobserved historical library candidate must remain unconfirmed.
+5. A detector's precondition should be measured, not assumed: one unrelated runnable goroutine was enough to suppress every detection in the extension, so quiet-environment rates need an explicit environment statement.
 
 ## Contribution and AI usage
 
-**Contribution statement.** W1 (1240029057 陈钰丰): Table 5 audit and reading notes. W2 (1240026895 章钧钧): pinned environment and scope declaration. W3 (1240026499 沈默): b01 (Kubernetes #35672) ListAndWatch resync goroutine-leak runtime case, supplementary to the 21-bug Table 8 set. W3 (1240029367 邵杰): Tables 6–7 audit, Table 8 reduced runtime subset, report skeleton. W4: extension and report completion. This statement is reconciled with the git log in the final report.
+**Contribution statement.** Each substantive commit is listed under its author, taken from `git log`; no contribution is inferred from merge ownership.
 
-**AI usage statement.** AI assistance was used to implement and check code and
-draft documentation. Measurements come from executed scripts and retained logs;
-no generated text is presented as a measurement. Attribution for the local
-non-blocking addition and final human review remain part of submission preparation.
+| Week | Commit | Author and contribution |
+| --- | --- | --- |
+| W1 | `fae5844` | **1240029057 陈钰丰**: Table 5 audit, pinned dataset acquisition, README, reading notes, tests |
+| W2 | `aa15909` | **1240026499 沈默**: Kubernetes `ListAndWatch` blocking-bug feasibility study (retired in `e32a676`) |
+| W2 | `e32a676` | **1240026895 章钧钧**: pinned environment, Dockerfile/Makefile/preflight, scope and attribution |
+| W3 | `dfa0976` | **1240026499 沈默**: b01 (`kubernetes#35672`) ListAndWatch resync goroutine-leak runtime case |
+| W3 | `31afe44` | **1240029367 邵杰**: Tables 6–7 audit, Table 8 reduced runtime subset, report skeleton |
+| W4 | `91a09df` | **1240029057 陈钰丰**: non-blocking audit and race-detector experiments |
+| W4 | current report commit | **1240029367 邵杰**: background-goroutine noise extension, Table 6 denominator correction, non-blocking integration and final report |
+
+`fe0be31` and `d7048d4` are 1240029057 陈钰丰's integration merges of 沈默's and 邵杰's W3 branches; they add no separate content claim.
+
+**AI usage statement.** AI assistance was used to check code and documentation and to complete the Week 4 experimental idea and proposal. Measurements come from executed scripts and retained logs; no generated text is presented as a measurement. For Week 4, the noise-injection code, statistical analysis and organization were completed by 1240029367 邵杰. The non-blocking audit and race-detector experiments are contributed by 1240029057 陈钰丰, commit `91a09df`.
 
 ## References
 

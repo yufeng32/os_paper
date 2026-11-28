@@ -1,0 +1,1 @@
+[case] mode=A goroutines=4 keepalive holds the mutex while waiting; the next stream blocks on the mutex

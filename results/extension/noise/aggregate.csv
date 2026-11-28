@@ -1,0 +1,7 @@
+mode,noise,cases_detected,cases_hung,cases_exit0,cases
+A,none,3,1,4,8
+A,blocked,3,1,4,8
+A,runnable,0,4,4,8
+B,none,7,1,0,8
+B,blocked,7,1,0,8
+B,runnable,0,8,0,8

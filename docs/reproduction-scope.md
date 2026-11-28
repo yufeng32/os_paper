@@ -72,16 +72,23 @@ Each row is one weekly check at Sunday 23:59.
 | --- | --- | --- | --- |
 | W1 | 2026-11-08 | Table 5 audit, README, reading notes, tests, validation | Delivered `fae5844` |
 | W2 | 2026-11-15 | Pinned environment, Dockerfile/Makefile/preflight, scope + attribution | Delivered `e32a676` |
-| W3 | 2026-11-22 | Tables 6–7 static audit, Table 8 reduced runtime subset, raw logs, report skeleton | **This update** |
-| W4 | 2026-11-29 | One-factor extension, claim verdicts, quantified gaps, report draft | Pending |
+| W3 | 2026-11-22 | Tables 6–7 static audit, Table 8 reduced runtime subset, raw logs, report skeleton | Delivered `31afe44` |
+| W4 | 2026-11-29 | Background-goroutine noise extension, Table 6 denominator correction, non-blocking integration, final report | **This update** |
 | Final | 2026-12-01 | Report PDF, presentation, tag `v1.0` | Pending |
 
 ## Week 3 outcome
 
-- **Table 6** (blocking root causes): 30/30 cells match the paper. Message passing causes 49/85 (58%) of blocking bugs — the paper's Observation 3 is reproduced.
+- **Table 6** (blocking root causes): 36/36 cells match the paper. Message passing causes 49/85 (58%) of blocking bugs — the paper's Observation 3 is reproduced.
 - **Table 7** (blocking fix strategies): 30/30 cells match.
 - **Table 8** (deadlock detector): 8 cases, A = 3/8 detected, B = 7/8 detected; the paper reports 2/21. The A→B gap shows the detector fires only when *all* goroutines are asleep; the four background-leak cases are detectable only in forced mode, and the pipe-I/O case (`moby#256`) is never detected because the block is not on a Go primitive. The paper's two detected cases (BoltDB#392/#240) could not be reconstructed (no patch). Verdict: **partially supported** (qualitative claim reproduced; exact rate not, for the stated reasons).
 - **Exclusions:** `kubernetes#35672` (case b01, a prior member's separate feasibility study) is not in the `Reproduced? = 1` set and is not used here; BoltDB#392/#240 lack patches.
+
+## Week 4 outcome
+
+- **Table 6 denominator corrected:** the 6 root causes × 6 applications matrix has **36** non-total cells, not 30; the audit found 36/36 matches. Table 7 remains 30/30 (6 causes × 5 strategies). The Week 3 "30/30" for Table 6 was a denominator transcription error, not a new audit result.
+- **Extension (background-goroutine noise):** same 8 cases, A/B, 3 runs, 8 s timeout. Eight blocked goroutines leave A at 3/8 and B at 7/8; eight runnable goroutines drop both to 0/8. A one-runnable-goroutine check suppresses all 10 observable detection cells. The condition is "no runnable goroutine", and B is a quiet-environment diagnostic. Evidence: `results/extension/noise/`.
+- **Non-blocking integration:** the 23-candidate audit and race-detector experiment from `91a09df` (contribution: 1240029057 陈钰丰) are integrated into Sections 3.5–3.6; the paper's 20-case cohort is not claimed as recovered.
+- **Verdicts:** C1 supported; C2 partially supported (qualitative claim holds, 2/21 rate does not transfer; extension explains the fragile precondition); C3 supported as an annotation audit; C4 partially supported for reconstructed workloads.
 
 ## What Week 2 explicitly did NOT contain (historical)
 
@@ -144,5 +151,6 @@ The recorded environment is Go 1.20.14 windows/amd64, Python 3.12.13 and
 MinGW-W64 gcc 16.1.0, with a verified portable Go archive. Up to eight same-combination
 processes overlap, each with GOMAXPROCS=2; GORACE removes the exit delay after
 target work joins. These are recorded workload deviations. See `results/nonblocking/`
-for manifests, environment, CSVs and complete hashed log archives. The separate
-Week 4 one-factor extension and final course deliverables remain pending.
+for manifests, environment, CSVs and complete hashed log archives. The Week 4
+one-factor extension is complete (`results/extension/noise/`); the remaining final
+course deliverables are the report PDF, presentation and `v1.0` tag.

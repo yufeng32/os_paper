@@ -18,6 +18,21 @@ itself. Outputs `results/runtime/raw_results.csv`, `results/runtime/summary.csv`
 - `-mode A` natural behaviour (a leak exits; a true deadlock hangs).
 - `-mode B` `main` blocks on `select{}`, forcing every goroutine asleep.
 
+## Extension (Week 4): background-goroutine noise
+
+`-noise none|blocked|runnable` spawns unrelated goroutines before the case;
+`-noise-n` sets their count (default 8). `blocked` goroutines wait on a channel
+that is never closed (asleep); `runnable` goroutines yield in a loop. The
+extension harness runs 8 cases × 2 modes × 3 noise kinds × 3 runs = 144:
+
+```sh
+.venv/Scripts/python.exe scripts/dynamic/run_noise.py
+```
+
+Outputs `results/extension/noise/`. Eight blocked goroutines leave A/B detection
+unchanged (3/8, 7/8); eight runnable goroutines drop both to 0/8; one runnable
+goroutine already suppresses every tested detection cell (`threshold.csv`).
+
 ## Cases (all from the workbook's `Reproduced? = 1` blocking set)
 
 | case | project | bug | fix commit | cause | pattern |

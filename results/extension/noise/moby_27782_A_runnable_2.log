@@ -1,0 +1,1 @@
+[case] mode=A goroutines=10 consumer waits for a later event while the producer is blocked sending an earlier one

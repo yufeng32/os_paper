@@ -1,17 +1,16 @@
-# Report skeleton (Week 3 placeholder)
+# Final report source (Week 4)
 
 This directory holds the final course report. Per
 [`docs/reproduction-scope.md`](../docs/reproduction-scope.md), the report is a
 six-section English document with claim verdicts, quantified gaps, a deviations
-table, a contribution statement and an AI usage statement. This skeleton is
-added in Week 3; sections are filled in Week 4 and the Final milestone. No
-claim verdict may be written before the underlying measurement exists.
+table, a contribution statement and an AI usage statement. The Week 3 skeleton
+was filled in Week 4; no claim verdict is written before its measurement exists.
 
-**2026-11-24 update:** the report now includes the non-blocking audit and the
-separate 23-candidate buggy/fixed experiment. Its original Week 3 section list
-below is historical. Current evidence is in `results/nonblocking/`; no claim is
-made that the paper's exact 20-case Table 12 cohort has been recovered. This
-addition does not complete the planned one-factor extension or the final report.
+**2026-11-29 update:** the report includes the non-blocking audit and the
+separate 23-candidate buggy/fixed experiment, the Week 4 background-goroutine
+noise extension, and the Table 6 denominator correction (36/36). Current
+evidence is in `results/nonblocking/` and `results/extension/noise/`; no claim is
+made that the paper's exact 20-case Table 12 cohort has been recovered.
 
 ## Sections to complete
 

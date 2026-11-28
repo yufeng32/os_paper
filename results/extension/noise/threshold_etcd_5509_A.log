@@ -1,0 +1,1 @@
+[case] mode=A goroutines=4 2 goroutines circularly deadlocked on two mutexes (ABBA)

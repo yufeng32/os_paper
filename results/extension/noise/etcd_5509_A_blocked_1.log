@@ -1,0 +1,82 @@
+[case] mode=A goroutines=11 2 goroutines circularly deadlocked on two mutexes (ABBA)
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [chan receive]:
+main.finish({0x5a61c8, 0x1}, 0x1, {0x4fcea9, 0x38})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:105 +0x179
+main.caseEtcd5509({0x5a61c8, 0x1})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:149 +0x16f
+main.main()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:38 +0x237
+
+goroutine 6 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 7 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 8 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 9 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 10 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 11 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 12 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 13 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 18 [sync.Mutex.Lock]:
+sync.runtime_SemacquireMutex(0x0?, 0x0?, 0xc0000e3f98?)
+	D:/tools/go/src/runtime/sema.go:77 +0x26
+sync.(*Mutex).lockSlow(0xc000108008)
+	D:/tools/go/src/sync/mutex.go:171 +0x165
+sync.(*Mutex).Lock(...)
+	D:/tools/go/src/sync/mutex.go:90
+main.caseEtcd5509.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:135 +0x8f
+created by main.caseEtcd5509
+	D:/OSproject/os_paper/scripts/dynamic/main.go:131 +0xca
+
+goroutine 19 [sync.Mutex.Lock]:
+sync.runtime_SemacquireMutex(0x1?, 0x0?, 0x0?)
+	D:/tools/go/src/runtime/sema.go:77 +0x26
+sync.(*Mutex).lockSlow(0xc000108000)
+	D:/tools/go/src/sync/mutex.go:171 +0x165
+sync.(*Mutex).Lock(...)
+	D:/tools/go/src/sync/mutex.go:90
+main.caseEtcd5509.func2()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:143 +0x8f
+created by main.caseEtcd5509
+	D:/OSproject/os_paper/scripts/dynamic/main.go:139 +0x138

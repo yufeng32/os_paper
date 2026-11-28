@@ -1,0 +1,64 @@
+[case] mode=B goroutines=10 consumer waits for a later event while the producer is blocked sending an earlier one
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [select (no cases)]:
+main.finish({0x5a61d0, 0x1}, 0x1, {0x4fd866, 0x55})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:102 +0x188
+main.caseMoby27782({0x5a61d0, 0x1})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:203 +0xa5
+main.main()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:46 +0x2f8
+
+goroutine 19 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 20 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 21 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 22 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 23 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 24 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 25 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 26 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 34 [chan send]:
+main.caseMoby27782.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:198 +0x29
+created by main.caseMoby27782
+	D:/OSproject/os_paper/scripts/dynamic/main.go:197 +0x76

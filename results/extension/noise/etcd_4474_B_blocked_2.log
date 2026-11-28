@@ -1,0 +1,64 @@
+[case] mode=B goroutines=10 1 goroutine blocked sending on an unbuffered channel
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [select (no cases)]:
+main.finish({0x5a61d0, 0x1}, 0x0, {0x4fc9d8, 0x34})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:102 +0x188
+main.caseEtcd4474({0x5a61d0, 0x1})
+	D:/OSproject/os_paper/scripts/dynamic/main.go:161 +0xa5
+main.main()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:40 +0x1fc
+
+goroutine 6 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 7 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 8 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 9 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 10 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 11 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 12 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 13 [chan receive]:
+main.startNoise.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:75 +0x3a
+created by main.startNoise
+	D:/OSproject/os_paper/scripts/dynamic/main.go:73 +0x1b8
+
+goroutine 18 [chan send]:
+main.caseEtcd4474.func1()
+	D:/OSproject/os_paper/scripts/dynamic/main.go:158 +0x25
+created by main.caseEtcd4474
+	D:/OSproject/os_paper/scripts/dynamic/main.go:157 +0x76
