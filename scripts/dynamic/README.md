@@ -9,9 +9,39 @@ Python harness (`run_all.py`) that builds it and runs every case in two modes th
 .venv/Scripts/python.exe scripts/dynamic/run_all.py
 ```
 
-Requires Go on PATH (`D:\tools\go\bin`). The harness sets `GOROOT`/`GOPATH`/`GOPROXY`
-itself. Outputs `results/runtime/raw_results.csv`, `results/runtime/summary.csv`, and one
-`<case>_<mode>_<n>.log` per run.
+Requires **Go 1.20.14**. All three Python harnesses use the same toolchain selection:
+
+1. `--go <path-to-go-executable>`;
+2. the `GO_EXE` environment variable;
+3. `.cache/nonblocking-toolchain/go/bin/go.exe`, relative to the repository;
+4. `go` found on `PATH`.
+
+On Windows, the repository-local baseline can be prepared with:
+
+```powershell
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/prepare_toolchain.py
+```
+
+For an existing installation, supply its executable path without changing the source:
+
+```powershell
+.venv/Scripts/python.exe scripts/dynamic/run_all.py --go "C:/your-folder/go/bin/go.exe" --output tmp/blocking-rerun
+# Alternatively, set this once in the current PowerShell session:
+$env:GO_EXE = "C:/your-folder/go/bin/go.exe"
+.venv/Scripts/python.exe scripts/dynamic/run_noise.py --output tmp/noise-rerun
+.venv/Scripts/python.exe scripts/dynamic/run_noise_threshold.py --output tmp/threshold-rerun
+```
+
+Replace `C:/your-folder/go/bin/go.exe` with your installed executable. The selected
+version is checked before building. `GOROOT` is derived from that executable;
+`GOPATH` and `GOCACHE` use ignored repository-local `.cache/` subdirectories. These
+settings apply only to child processes; system configuration is not changed.
+
+Without `--output`, the baseline writes `results/runtime/raw_results.csv`,
+`results/runtime/summary.csv` and one `<case>_<mode>_<n>.log` per run. The extension
+scripts keep their existing `results/extension/noise/` destination. Existing generated
+files are overwritten, so select a new output directory to preserve recorded evidence.
+Subprocess output is decoded as UTF-8 so Chinese source paths in Go stack traces are retained.
 
 ## Modes
 

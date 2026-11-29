@@ -10,22 +10,14 @@ Everything else is held fixed: same binary, same 8 cases, same A/B modes, 3 runs
 cell, 8 s timeout, same machine/toolchain. 144 executions total.
 """
 import csv
-import os
 import subprocess
 from pathlib import Path
 
+from harness_env import configure
+
 DIR = Path(__file__).resolve().parent
 ROOT = DIR.parent.parent
-OUT = ROOT / "results" / "extension" / "noise"
-OUT.mkdir(parents=True, exist_ok=True)
-
-GOBIN = r"D:/tools/go/bin"
-GO = GOBIN + "/go.exe"
-ENV = dict(os.environ)
-ENV["PATH"] = GOBIN + os.pathsep + ENV.get("PATH", "")
-ENV["GOROOT"] = r"D:/tools/go"
-ENV["GOPATH"] = r"D:/tools/gopath"
-ENV["GOPROXY"] = "https://goproxy.cn,direct"
+GO, ENV, OUT = configure(ROOT / "results" / "extension" / "noise")
 
 CASES = ["docker_17176", "etcd_5509", "etcd_4474", "grpc_1850",
          "grpc_1293", "moby_27782", "grpc_1459", "moby_256"]
@@ -54,6 +46,7 @@ for case in CASES:
                        "-noise", noise, "-noise-n", str(NOISE_N)]
                 try:
                     r = subprocess.run(cmd, capture_output=True, text=True,
+                                       encoding="utf-8", errors="replace",
                                        timeout=TIMEOUT, env=ENV)
                     out = (r.stdout or "") + (r.stderr or "")
                     rc = r.returncode

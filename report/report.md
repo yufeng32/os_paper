@@ -29,6 +29,8 @@ Reduced scale, stated up front. We audit Tables 5–7 and 9–11 from the workbo
 
 ### 2.1 Starting code and commits
 
+**Table R1. Starting code and pinned input.**
+
 | Item | Value |
 | --- | --- |
 | Repository | https://github.com/yufeng32/os_paper |
@@ -39,6 +41,8 @@ Reduced scale, stated up front. We audit Tables 5–7 and 9–11 from the workbo
 Table 5, 6, 7 reuse the same inclusion rule (`scripts/analyze.py: parse_rows`), which yields the paper's 85 blocking and 86 non-blocking records. The two ambiguous blocking records are assigned explicitly: Docker `moby#25384` (WaitGroup-only) → Wait; Kubernetes `kubernetes#11298` (wait + channel-mixing) → Chan w/.
 
 ### 2.2 Environment
+
+**Table R2. Recorded experimental environment.**
 
 | Item | Value |
 | --- | --- |
@@ -57,6 +61,8 @@ Table 5, 6, 7 reuse the same inclusion rule (`scripts/analyze.py: parse_rows`), 
 
 ### 2.4 Deviations
 
+**Table R3. Deviations from the paper.**
+
 | Item | Paper | Ours | Reason |
 | --- | --- | --- | --- |
 | Method | Built and ran the historical applications | Pattern-level reconstruction | 2016-era trees are pre-modules and unbuildable with Go 1.20 |
@@ -69,6 +75,8 @@ Table 5, 6, 7 reuse the same inclusion rule (`scripts/analyze.py: parse_rows`), 
 | Checkpoint model | Shared slice copied after Unlock | Immutable backing plus scalar published length; copy reads length outside/inside mu | Preserves missed-lock mechanism while excluding unsafe multiword-header tearing; preliminary rejected attempt retained |
 
 ## 3. Results
+
+Captions R1-R15 number tables in this report; references to the original paper retain its table numbers.
 
 ### 3.1 Table 5 — taxonomy
 
@@ -84,6 +92,8 @@ Total: Adds 31, Moves 14, Changes 9, Removes 21, Misc 10 = 85. See `results/tabl
 
 ### 3.4 Table 8 — built-in deadlock detector (reduced scale)
 
+**Table R4. Blocking detector comparison with paper Table 8.**
+
 | Root cause | Paper used / detected | Ours A used / detected | Ours B used / detected |
 | --- | ---: | ---: | ---: |
 | Mutex | 7 / 1 | 2 / 1 | 2 / 2 |
@@ -92,7 +102,16 @@ Total: Adds 31, Moves 14, Changes 9, Removes 21, Misc 10 = 85. See `results/tabl
 | Messaging Lib | 2 / 0 | 1 / 0 | 1 / 0 |
 | **Total** | **21 / 2 (9.5%)** | **8 / 3 (37.5%)** | **8 / 7 (87.5%)** |
 
-Detection is binary and deterministic; the three runs per case agree (std = 0). See `results/runtime/comparison.md` and the per-run logs.
+Table R5 reports detection rates across three repetitions of the eight-case matrix, computed from `results/runtime/raw_results.csv`. Each repetition contains the same eight cases in each mode.
+
+**Table R5. Blocking detection rates across three repetitions (eight cases per mode).**
+
+| Mode | Detected cases in repetitions 1, 2, 3 | Detection rate (mean ± sample SD) |
+| --- | --- | ---: |
+| A (natural) | 3/8, 3/8, 3/8 | 37.50% ± 0.00 pp |
+| B (forced all-asleep) | 7/8, 7/8, 7/8 | 87.50% ± 0.00 pp |
+
+Here and in Table R13, pp denotes percentage points. The sample SD is computed across the three repetition-level rates; zero SD describes these observed repetitions only and does not establish deterministic behaviour under other settings. See `results/runtime/comparison.md` and the per-run logs.
 
 ### 3.5 Tables 9–11 — non-blocking static audit
 
@@ -104,7 +123,48 @@ Table 10 matches 30/30 and Table 11 matches 42/42. Root-cause totals are
 flags and Misc unions once/go flags per record; other primitive columns overlap.
 These findings recover annotations and arithmetic rather than independent ground truth.
 
+
+Tables R6-R8 give the full audits corresponding to the paper's Tables 9-11. Each table is copied from its `results/nonblocking/tableN/comparison.md` source; all non-total cells equal the paper values (0/36, 0/30 and 0/42 differences, respectively).
+
+**Table R6. Non-blocking root causes by application (paper Table 9; all values match).**
+
+| Group | traditional | anonymous | waitgroup | shared_lib | channel | message_lib |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Docker | 9 | 6 | 0 | 1 | 6 | 1 |
+| Kubernetes | 8 | 3 | 1 | 0 | 5 | 0 |
+| etcd | 9 | 0 | 2 | 2 | 3 | 0 |
+| CockroachDB | 10 | 1 | 3 | 2 | 0 | 0 |
+| gRPC | 8 | 1 | 0 | 1 | 2 | 0 |
+| BoltDB | 2 | 0 | 0 | 0 | 0 | 0 |
+| Total | 46 | 11 | 6 | 6 | 16 | 1 |
+
+**Table R7. Non-blocking fix strategies by root cause (paper Table 10; all values match).**
+
+| Group | Adds | Moves | Bypass | Private | Misc |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| traditional | 27 | 4 | 5 | 10 | 0 |
+| anonymous | 5 | 2 | 0 | 4 | 0 |
+| waitgroup | 3 | 2 | 1 | 0 | 0 |
+| shared_lib | 1 | 2 | 1 | 0 | 2 |
+| channel | 6 | 7 | 3 | 0 | 0 |
+| message_lib | 0 | 0 | 0 | 0 | 1 |
+| Total | 42 | 17 | 10 | 14 | 3 |
+
+**Table R8. Non-blocking fix primitives by root cause (paper Table 11; all values match).**
+
+| Group | Mutex | Channel | Atomic | WaitGroup | Cond | Misc | None |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| traditional | 24 | 3 | 6 | 0 | 0 | 0 | 13 |
+| anonymous | 3 | 2 | 3 | 0 | 0 | 0 | 3 |
+| waitgroup | 2 | 0 | 0 | 4 | 3 | 0 | 0 |
+| shared_lib | 0 | 2 | 1 | 1 | 0 | 1 | 2 |
+| channel | 3 | 11 | 0 | 2 | 1 | 2 | 1 |
+| message_lib | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| Total | 32 | 19 | 10 | 7 | 4 | 3 | 19 |
+
 ### 3.6 Non-blocking detector comparison — different cohort
+
+**Table R9. Non-blocking detector comparison with paper Table 12 (different cohorts).**
 
 | Cause | Paper used/detected | Our candidates/reported per batch |
 | --- | ---: | ---: |
@@ -141,6 +201,8 @@ are separate. The full natural archive contains all 27,600 hashed logs, and
 verification confirms every matrix cell, classification and case summary.
 
 ### 3.7 Traceability
+
+**Table R10. Result-to-script traceability.**
 
 | Result | Script | Output |
 | --- | --- | --- |
@@ -213,11 +275,13 @@ One factor is varied: the kind of unrelated background goroutines started before
 case runs. Everything else is held fixed: the same 8 cases, modes A and B, 3 runs per
 cell, 8 s timeout, Go 1.20.14 and the same machine.
 
-| noise | spawned before the case | scheduler state |
+**Table R11. Background-noise conditions.**
+
+| noise | what is spawned | scheduler state |
 | --- | --- | --- |
 | `none` | nothing | baseline |
-| `blocked` | 8 goroutines blocked forever on a channel | asleep |
-| `runnable` | 8 goroutines yielding in a loop | runnable |
+| `blocked` | 8 goroutines blocked forever on a channel | asleep, like the buggy goroutines |
+| `runnable` | 8 goroutines yielding in a loop | runnable, never all-asleep |
 
 Matrix: 8 cases × 2 modes × 3 noise kinds × 3 runs = **144 executions**. A cell counts as
 detected only when all three runs contain `fatal error: all goroutines are asleep -
@@ -225,13 +289,15 @@ deadlock!`.
 
 ### 5.3 Result
 
+**Table R12. Detected cases under background noise (eight cases per mode).**
+
 | mode | none | blocked (8) | runnable (8) |
 | --- | ---: | ---: | ---: |
 | **A (natural)** | **3/8** | **3/8** | **0/8** |
 | **B (forced all-asleep)** | **7/8** | **7/8** | **0/8** |
 
-All 144 cells are deterministic: every detected cell is 3/3 and every non-detected cell
-is 0/3. `blocked` noise leaves both modes unchanged; `runnable` noise removes every
+The matrix contains 144 executions across 48 case/mode/noise cells: each detected cell
+is 3/3 and each non-detected cell is 0/3 in the recorded repetitions. `blocked` noise leaves both modes unchanged; `runnable` noise removes every
 detection, including B's forced mode. The four A-mode background-leak cases exit cleanly
 in all three noise conditions; the three A-mode circular deadlocks are detected under
 `none` and `blocked` but only hang under `runnable`; `moby_256` hangs in every cell
@@ -241,6 +307,34 @@ A supplementary check used **one** runnable goroutine (`-noise-n 1`) in the ten 
 where a detection was observable (three A-mode deadlocks and the seven B-mode cases with
 a detection baseline). All ten were not detected. One runnable background goroutine is
 therefore already sufficient in every tested cell; eight was a conservative choice.
+
+Table R13 reports the mean and sample SD across three repetition-level detection rates for each mode/noise condition. Each repetition assesses the same eight cases; pp denotes percentage points. Zero sample SD describes these three repetitions only.
+
+**Table R13. Background-noise detection rates across three repetitions.**
+
+| Mode | Noise | Detected cases in repetitions 1, 2, 3 | Detection rate (mean ± sample SD) |
+| --- | --- | --- | ---: |
+| A | none | 3/8, 3/8, 3/8 | 37.50% ± 0.00 pp |
+| A | blocked | 3/8, 3/8, 3/8 | 37.50% ± 0.00 pp |
+| A | runnable | 0/8, 0/8, 0/8 | 0.00% ± 0.00 pp |
+| B | none | 7/8, 7/8, 7/8 | 87.50% ± 0.00 pp |
+| B | blocked | 7/8, 7/8, 7/8 | 87.50% ± 0.00 pp |
+| B | runnable | 0/8, 0/8, 0/8 | 0.00% ± 0.00 pp |
+
+Table R14 preserves the per-case outcomes from `results/extension/noise/comparison.md`. D = detected; H = hung with no detector output; E0 = clean exit with no detector output.
+
+**Table R14. Per-case background-noise outcomes.**
+
+| case | cause | A none | A blocked | A runnable | B none | B blocked | B runnable |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| docker_17176 | Mutex | E0 | E0 | E0 | D | D | H |
+| etcd_5509 | Mutex | D | D | H | D | D | H |
+| etcd_4474 | Chan | E0 | E0 | E0 | D | D | H |
+| grpc_1850 | Chan | E0 | E0 | E0 | D | D | H |
+| grpc_1293 | Chan | E0 | E0 | E0 | D | D | H |
+| moby_27782 | Chan w/ | D | D | H | D | D | H |
+| grpc_1459 | Chan w/ | D | D | H | D | D | H |
+| moby_256 | Lib | H | H | H | H | H | H |
 
 ### 5.4 Interpretation
 
@@ -310,6 +404,8 @@ not merely the absence of application progress.
 
 **Contribution statement.** Each substantive commit is listed under its author, taken from `git log`; no contribution is inferred from merge ownership.
 
+**Table R15. Member contributions.**
+
 | Week | Commit | Author and contribution |
 | --- | --- | --- |
 | W1 | `fae5844` | **1240029057 陈钰丰**: Table 5 audit, pinned dataset acquisition, README, reading notes, tests |
@@ -322,7 +418,7 @@ not merely the absence of application progress.
 
 `fe0be31` and `d7048d4` are 1240029057 陈钰丰's integration merges of 沈默's and 邵杰's W3 branches; they add no separate content claim.
 
-**AI usage statement.** AI assistance was used to check code and documentation and to complete the Week 4 experimental idea and proposal. Measurements come from executed scripts and retained logs; no generated text is presented as a measurement. For Week 4, the noise-injection code, statistical analysis and organization were completed by 1240029367 邵杰. The non-blocking audit and race-detector experiments are contributed by 1240029057 陈钰丰, commit `91a09df`.
+**AI usage statement.** The code skeleton was generated by AI; the content was populated and the results were statistically summarized by team members, with the final output then reviewed by AI. No generated text is presented as a runtime measurement: every reported number comes from executing this repository's own scripts, with commands and raw outputs retained under `results/`.
 
 ## References
 

@@ -8,22 +8,14 @@ mode A (natural) and mode B (force all-asleep) three times, captures logs, and c
   hung_not_detected  -> timed out; the process hung and the detector did not fire
 """
 import csv
-import os
 import subprocess
 from pathlib import Path
 
+from harness_env import configure
+
 DIR = Path(__file__).resolve().parent
 ROOT = DIR.parent.parent
-OUT = ROOT / "results" / "runtime"
-OUT.mkdir(parents=True, exist_ok=True)
-
-GOBIN = r"D:/tools/go/bin"
-GO = GOBIN + "/go.exe"
-ENV = dict(os.environ)
-ENV["PATH"] = GOBIN + os.pathsep + ENV.get("PATH", "")
-ENV["GOROOT"] = r"D:/tools/go"
-ENV["GOPATH"] = r"D:/tools/gopath"
-ENV["GOPROXY"] = "https://goproxy.cn,direct"
+GO, ENV, OUT = configure(ROOT / "results" / "runtime")
 
 CASES = ["docker_17176", "etcd_5509", "etcd_4474", "grpc_1850",
          "grpc_1293", "moby_27782", "grpc_1459", "moby_256"]
@@ -47,7 +39,8 @@ for case in CASES:
         for n in range(1, RUNS + 1):
             try:
                 r = subprocess.run([str(exe), "-case", case, "-mode", mode],
-                                   capture_output=True, text=True, timeout=TIMEOUT, env=ENV)
+                                   capture_output=True, text=True, encoding="utf-8",
+                                   errors="replace", timeout=TIMEOUT, env=ENV)
                 out = (r.stdout or "") + (r.stderr or "")
                 rc = r.returncode
                 if "all goroutines are asleep" in out:

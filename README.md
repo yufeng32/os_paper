@@ -92,7 +92,7 @@ and the [per-case comparison](results/nonblocking/runtime/comparison.md).
 
 ## Reproducibility (environment)
 
-The environment is pinned in `Dockerfile` (`python:3.12.13-slim-bookworm`) and `.python-version`. `Makefile` wraps the existing scripts; it does not add a second analysis pipeline. The runtime experiment additionally needs Go 1.20.14 (`D:\tools\go` on the recorded machine) and a C compiler for `-race`; see `scripts/dynamic/README.md`.
+The environment is pinned in `Dockerfile` (`python:3.12.13-slim-bookworm`) and `.python-version`. `Makefile` wraps the existing scripts; it does not add a second analysis pipeline. The runtime experiment additionally needs Go 1.20.14 and a C compiler for `-race`; see `scripts/dynamic/README.md`. The blocking harnesses accept a configurable Go executable and keep their Go caches inside the repository's ignored `.cache/` directory.
 
 ## Setup and run
 
@@ -107,13 +107,21 @@ python -m venv .venv
 
 `run.py` clones the pinned dataset into ignored `data/upstream`, verifies the workbook SHA-256, and writes results. The fetch honours environment/system proxy for its Git subprocess only; existing dirty checkouts are rejected, never reset.
 
-**Runtime experiment (Table 8)** needs Go 1.20 on `PATH`:
+**Runtime experiment (Table 8)** needs Go 1.20.14. On Windows, prepare the verified portable toolchain once; the same archive is shared with the non-blocking experiment:
+
+```powershell
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/prepare_toolchain.py
+```
+
+The three blocking harnesses select Go in this order: `--go <executable>`, `GO_EXE`, the repository-local `.cache/nonblocking-toolchain/go/bin/go.exe`, then `go` on `PATH`. The version is checked before building. For an existing installation, pass its full executable path, for example `--go "C:/your-folder/go/bin/go.exe"`, or set `$env:GO_EXE` to that path in PowerShell. No source-file edits are needed.
 
 ```sh
 .venv/Scripts/python.exe scripts/dynamic/run_all.py            # builds + runs 8 cases x 2 modes x 3 -> results/runtime/
 .venv/Scripts/python.exe scripts/dynamic/run_noise.py          # extension: 8 cases x 2 modes x 3 noises x 3 -> results/extension/noise/
 .venv/Scripts/python.exe scripts/dynamic/run_noise_threshold.py # extension: one-runnable-goroutine check -> threshold.csv
 ```
+
+Each harness also accepts `--output <directory>`. To preserve the recorded results, use a new directory, for example `.venv/Scripts/python.exe scripts/dynamic/run_all.py --output tmp/blocking-rerun`. The commands above retain the original output locations and overwrite their generated files.
 
 `b01` (`kubernetes#35672`, a supplementary case outside the 21-bug set) has its own reproducer in `scripts/dynamic/b01-listwatch/` and results in `results/runtime/b01/`.
 
@@ -126,16 +134,48 @@ extraction. Commands and interpretation are in the
 ```powershell
 .venv/Scripts/python.exe scripts/analyze_nonblocking.py
 .venv/Scripts/python.exe scripts/dynamic/nonblocking/prepare_toolchain.py
-.venv/Scripts/python.exe scripts/dynamic/nonblocking/run.py
-.venv/Scripts/python.exe scripts/dynamic/nonblocking/run.py --schedule controlled --runs 3 --batches 1
-.venv/Scripts/python.exe scripts/dynamic/nonblocking/verify.py
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/run.py --output tmp/reproduction/nonblocking-natural
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/run.py --schedule controlled --runs 3 --batches 1 --output tmp/reproduction/nonblocking-controlled
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/verify.py --output tmp/reproduction/nonblocking-natural
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/verify.py --output tmp/reproduction/nonblocking-controlled
 ```
 
-Use `--output <new-directory>` to repeat an experiment without overwriting its
-evidence. The workbook selects **23 candidate commits**, while the paper's
+These commands write fresh results to ignored `tmp/reproduction/` directories,
+preserving the committed evidence under `results/nonblocking/`. The runner
+rejects a nonempty output directory. For another run, choose a new directory
+(for example `tmp/reproduction/nonblocking-natural-2`) and pass that same path
+to the corresponding verifier. To verify the committed evidence without
+rerunning experiments, use `verify.py --output results/nonblocking/runtime`
+or `verify.py --output results/nonblocking/diagnostic` with the same Python
+interpreter and script directory shown above.
+
+The workbook selects **23 candidate commits**, while the paper's
 Table 12 uses 20; no exact 20-case cohort is claimed. Per-case buggy/fixed
 results and observations accompany detector rates. See the measured
 [runtime comparison](results/nonblocking/runtime/comparison.md).
+
+## Expected runtimes
+
+Allow additional time for dataset/toolchain downloads, package installation and
+the first Go build. The portable Go archive is about 114 MB. The following are
+planning estimates for the recorded Windows setup; hardware, disk speed and
+concurrent load affect elapsed time.
+
+| Command / experiment | Expected time after setup |
+| --- | --- |
+| Python static audits (Tables 5–7 and 9–11) | A few seconds |
+| `scripts/dynamic/run_all.py` (48 executions) | About 1–2 minutes |
+| `scripts/dynamic/run_noise.py` (144 executions) | About 7–10 minutes |
+| `scripts/dynamic/run_noise_threshold.py` (10 executions) | About 40 seconds, plus build time |
+| Non-blocking natural matrix (27,600 executions, default `--jobs 8`) | About 10–15 minutes |
+| Non-blocking controlled diagnostic (276 executions, default `--jobs 8`) | About 20–60 seconds |
+| Non-blocking archive verification | A few seconds |
+
+The recorded non-blocking process loops took **589.893 seconds** (natural) and
+**17.699 seconds** (controlled), as stored in their `run.json` files. Those
+measurements exclude preflight and compilation. Blocking estimates include the
+deliberate watchdog waits: a silent hung run takes 8 seconds, or 4 seconds in
+the threshold check.
 
 ## Outputs and verification
 

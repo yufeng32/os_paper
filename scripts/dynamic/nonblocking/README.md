@@ -37,23 +37,41 @@ existing `run.py` to fetch and verify the pinned dataset.
 .venv/Scripts/python.exe scripts/dynamic/nonblocking/prepare_toolchain.py
 
 # Full natural matrix: 23 x 2 variants x 2 builds x 100 runs x 3 batches.
-.venv/Scripts/python.exe scripts/dynamic/nonblocking/run.py
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/run.py --output tmp/reproduction/nonblocking-natural
 
 # Separate controlled diagnostic: 3 runs per combination, one batch.
-.venv/Scripts/python.exe scripts/dynamic/nonblocking/run.py --schedule controlled --runs 3 --batches 1
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/run.py --schedule controlled --runs 3 --batches 1 --output tmp/reproduction/nonblocking-controlled
 
 # Verify every archived log, hash, matrix cell, classification and case summary.
-.venv/Scripts/python.exe scripts/dynamic/nonblocking/verify.py
-.venv/Scripts/python.exe scripts/dynamic/nonblocking/verify.py --output results/nonblocking/diagnostic
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/verify.py --output tmp/reproduction/nonblocking-natural
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/verify.py --output tmp/reproduction/nonblocking-controlled
 
 .venv/Scripts/python.exe -m unittest discover -s tests -v
 ```
 
 Use `--go <path>` or `GO_EXE` to select an existing baseline executable. Use
-`--case <id>` (repeatable) for a subset. `--output <new-directory>` preserves
-earlier evidence: nonempty output directories are rejected. A preflight-only
+`--case <id>` (repeatable) for a subset. The commands above write new results
+under ignored `tmp/reproduction/`, preserving the committed evidence.
+Nonempty output directories are rejected. For another run, choose a new
+`--output` directory and use the same directory in its verifier command.
+To check the committed archives without rerunning, use:
+
+```powershell
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/verify.py --output results/nonblocking/runtime
+.venv/Scripts/python.exe scripts/dynamic/nonblocking/verify.py --output results/nonblocking/diagnostic
+```
+
+A preflight-only
 run is available with `--preflight-only --output .cache/nonblocking-preflight`.
 Build failures stop the experiment rather than becoming detector misses.
+
+Expected runtime after setup: about **10–15 minutes** for the full natural
+matrix and **20–60 seconds** for the controlled diagnostic, using the default
+`--jobs 8`. The recorded process loops took 589.893 and 17.699 seconds,
+respectively (`results/nonblocking/runtime/run.json` and
+`results/nonblocking/diagnostic/run.json`); these exclude preflight and builds.
+Downloads and the first race-enabled Go compilation add time. Archive verification
+usually takes a few seconds. See the root README for estimates of the other experiments.
 
 ## Program interface
 
@@ -108,8 +126,10 @@ attempt corrupted RESULT metadata; the rejected log, source snapshots and entire
 interrupted attempt are retained in `results/nonblocking/preliminary/`, excluded
 from the final matrix. No invalid record was silently accepted or replaced.
 
-Outputs are in `results/nonblocking/runtime/` and `diagnostic/`: environment and
-build records, manifest, per-run CSV, summaries, batch results and comparison.
+The committed evidence is in `results/nonblocking/runtime/` and `diagnostic/`;
+the rerun commands above place the same output structure in their specified
+`tmp/reproduction/` directories: environment and build records, manifest,
+per-run CSV, summaries, batch results and comparison.
 Every execution retains exact argv, stdout/stderr, elapsed time, timeout and exit
 status in a JSON log. Eight independent repetitions of the same case/build/variant
 run concurrently by default (`--jobs 8`, each with GOMAXPROCS=2); variants and

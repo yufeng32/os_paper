@@ -7,22 +7,14 @@ log per cell. moby_256 and the four A-mode leak cases are excluded because they 
 no detection baseline under the primary matrix.
 """
 import csv
-import os
 import subprocess
 from pathlib import Path
 
+from harness_env import configure
+
 DIR = Path(__file__).resolve().parent
 ROOT = DIR.parent.parent
-OUT = ROOT / "results" / "extension" / "noise"
-OUT.mkdir(parents=True, exist_ok=True)
-
-GOBIN = r"D:/tools/go/bin"
-GO = GOBIN + "/go.exe"
-ENV = dict(os.environ)
-ENV["PATH"] = GOBIN + os.pathsep + ENV.get("PATH", "")
-ENV["GOROOT"] = r"D:/tools/go"
-ENV["GOPATH"] = r"D:/tools/gopath"
-ENV["GOPROXY"] = "https://goproxy.cn,direct"
+GO, ENV, OUT = configure(ROOT / "results" / "extension" / "noise")
 
 CELLS = [
     ("A", "etcd_5509"), ("A", "moby_27782"), ("A", "grpc_1459"),
@@ -43,6 +35,7 @@ for mode, case in CELLS:
            "-noise", "runnable", "-noise-n", "1"]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace",
                            timeout=TIMEOUT, env=ENV)
         out = (r.stdout or "") + (r.stderr or "")
         verdict = "detected" if "all goroutines are asleep" in out else "not_detected"
