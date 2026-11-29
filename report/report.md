@@ -40,17 +40,26 @@ Reduced scale, stated up front. We audit Tables 5–7 and 9–11 from the workbo
 
 Table 5, 6, 7 reuse the same inclusion rule (`scripts/analyze.py: parse_rows`), which yields the paper's 85 blocking and 86 non-blocking records. The two ambiguous blocking records are assigned explicitly: Docker `moby#25384` (WaitGroup-only) → Wait; Kubernetes `kubernetes#11298` (wait + channel-mixing) → Chan w/.
 
-### 2.2 Environment
+### 2.2 Host and toolchain environment
 
 **Table R2. Recorded experimental environment.**
 
 | Item | Value |
 | --- | --- |
-| OS | Windows 11 (10.0.26200), x86-64 |
-| Python | Blocking record: 3.12.3; non-blocking run: 3.12.13; openpyxl 3.1.5, et-xmlfile 2.0.0 |
+| Host | Lenovo 83LT laptop |
+| CPU | AMD Ryzen 9 8940HX with Radeon Graphics, 16 cores / 32 logical processors, 2.4 GHz nominal |
+| Memory | 16 GB (15.3 GiB usable) |
+| OS | Windows 11 Home (Chinese), 64-bit (x86-64), build 10.0.26300 |
+| Python | Blocking and extension: 3.12.3; non-blocking portable runner: 3.12.13; openpyxl 3.1.5, et-xmlfile 2.0.0 |
 | Go (runtime) | go1.20.14 windows/amd64 |
-| C compiler | Historical blocking record: MinGW gcc 8.1.0 (unused in Table 8); non-blocking run: MinGW-W64 gcc 16.1.0 |
+| C compiler | Blocking and extension: MinGW gcc 8.1.0 (unused in Table 8); non-blocking portable runner: MinGW-W64 gcc 16.1.0 |
 | Container | `python:3.12.13-slim-bookworm` pins the Python audits |
+
+All blocking, non-blocking and extension runs executed on this host. The non-blocking
+runner used portable Python 3.12.13 and gcc 16.1.0; those are toolchain versions, not a
+different machine. The blocking and extension runs used the project virtualenv (Python
+3.12.3) and MinGW gcc 8.1.0. The recorded CPU, memory and OS are therefore the same
+hardware for every runtime result in this report.
 
 ### 2.3 Workloads and inputs
 
@@ -69,7 +78,7 @@ Table 5, 6, 7 reuse the same inclusion rule (`scripts/analyze.py: parse_rows`), 
 | Runtime sample | 21 blocking bugs | 8 (2 Mutex, 3 Chan, 2 Chan w/, 1 Lib) | Reduced scale; BoltDB#392/#240 lack patches |
 | Repetitions | One run (blocking is deterministic) | 3 runs per case | Course requirement; confirms determinism |
 | Detector modes | Natural | A natural; B forced all-asleep | B isolates the all-asleep precondition |
-| Environment | Paper's machines | Windows 11, Go 1.20.14 | Recorded on the actual machine |
+| Environment | Paper's machines | This host: Lenovo 83LT, Ryzen 9 8940HX, 16 GB, Windows 11 10.0.26300; Go 1.20.14 | Recorded on the actual machine; the non-blocking portable Python/gcc toolchain is noted in Table R2 |
 | Non-blocking sample | 20 cases, including 1 channel case | 23 workbook candidates, including 4 channel cases | Exact paper membership is not established; candidates are not silently dropped |
 | Non-blocking libraries | Historical Go/dependencies | Timer API pattern retained; old context formatter explicitly modeled | Modern context no longer formats non-Stringer values; case-level substitutions are documented |
 | Checkpoint model | Shared slice copied after Unlock | Immutable backing plus scalar published length; copy reads length outside/inside mu | Preserves missed-lock mechanism while excluding unsafe multiword-header tearing; preliminary rejected attempt retained |
