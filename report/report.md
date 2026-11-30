@@ -303,6 +303,10 @@ deadlock!`.
 | **A (natural)** | **3/8** | **3/8** | **0/8** |
 | **B (forced all-asleep)** | **7/8** | **7/8** | **0/8** |
 
+<img src="figures/extension_noise.png" alt="Figure R1: detected cases under background-goroutine noise" width="620">
+
+*Figure R1. Background-goroutine noise: detected cases per mode (eight cases per bar; three runs per cell). A = natural; B = forced all-asleep. The 0% bars mean no detector report, not absence of a bug.*
+
 The matrix contains 144 executions across 48 case/mode/noise cells: each detected cell
 is 3/3 and each non-detected cell is 0/3 in the recorded repetitions. `blocked` noise leaves both modes unchanged; `runnable` noise removes every
 detection, including B's forced mode. The four A-mode background-leak cases exit cleanly
