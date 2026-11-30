@@ -2,7 +2,7 @@
 
 **CS340 Operating Systems — Research Paper Replication**
 Group: 1240029057 陈钰丰 (yufeng32), 1240026499 沈默 (woshimoshen), 1240026895 章钧钧 (siriuszhang06-wq), 1240029367 邵杰 (shao248).
-**Status:** Week 4 final draft (2026-11-29). Non-blocking results are integrated; the one-factor Extension is complete (Section 5); raw and summarised results are in `results/extension/noise/`.
+**Status:** Final version (v1.0), 2026-11-30. Non-blocking results are integrated; the one-factor Extension is complete (Section 5); raw and summarised results are in `results/extension/noise/`.
 
 ## Abstract
 
@@ -12,14 +12,13 @@ We reproduce selected results of Tu et al., *Understanding Real-World Concurrenc
 
 ### 1.1 Paper and problem
 
-Go encourages message passing (channels) over shared memory, on the belief that explicit message passing is less error-prone. The paper performs the first systematic, empirical study of real Go concurrency bugs across six production applications (Docker, Kubernetes, etcd, CockroachDB, gRPC, BoltDB), classifying 171 bugs along two orthogonal axes — **behaviour** (blocking / non-blocking) and **cause** (shared memory / message passing) — and evaluating two built-in detectors. Its headline finding is that message passing is no safer than shared memory: about 58% of blocking bugs are caused by message passing.
+Go encourages message passing (channels) over shared memory, on the belief that explicit message passing is less error-prone. The paper performs the first systematic, empirical study of real Go concurrency bugs across six production applications (Docker, Kubernetes, etcd, CockroachDB, gRPC, BoltDB), classifying 171 bugs along two orthogonal axes — **behaviour** (blocking / non-blocking) and **cause** (shared memory / message passing) — and evaluating two built-in detectors. Its headline finding is qualified rather than absolute: message passing is not inherently safer than shared memory; it reduces non-blocking bugs but can introduce blocking bugs, and about 58% of blocking bugs are caused by message passing.
 
 ### 1.2 Claims tested
 
-- **C1 (Tables 5, 6, 7).** The published behaviour counts and the blocking root-cause/fix cross-tabs are recoverable from the pinned workbook.
+- **C1 (Tables 5–7 and 9–11).** The published behaviour counts, blocking root-cause/fix cross-tabs, and non-blocking root-cause/fix tables are recoverable from the pinned workbook.
 - **C2 (Table 8).** The built-in Go deadlock detector finds only a subset of the blocking bugs.
-- **C3 (Tables 9–11).** The non-blocking root-cause, fix-strategy and fix-primitive tables are recoverable from the same pinned workbook.
-- **C4 (Table 12, different cohort).** Race-detector warnings cover only part of the non-blocking candidate mechanisms; logical non-blocking failures must be measured separately from data races.
+- **C3 (Table 12, different cohort).** Race-detector warnings cover only part of the non-blocking candidate mechanisms; logical non-blocking failures must be measured separately from data races.
 
 ### 1.3 Scope
 
@@ -34,7 +33,7 @@ Reduced scale, stated up front. We audit Tables 5–7 and 9–11 from the workbo
 | Item | Value |
 | --- | --- |
 | Repository | https://github.com/yufeng32/os_paper |
-| Starting commit | `fae5844` (Table 5 audit, 2026-11-07) |
+| Starting commit | `fae5844` (Table 5 audit, 2026-11-08, UTC+08:00) |
 | Dataset | `system-pclub/go-concurrency-bugs` at `f2655063…` |
 | Workbook | `bug table.xlsx`, SHA-256 `a0e5f010…` |
 
@@ -229,10 +228,9 @@ stated output directory.
 
 ### 4.1 Claim verdicts
 
-- **C1: supported.** Tables 5 (behaviour), 6 and 7 recover exactly; the single Table 5 root-cause discrepancy is a documented dual-flag record, not an error.
+- **C1: supported with one documented exception.** Behaviour totals and Tables 6–7/9–11 match; Table 5's root-cause marginal is only partially recovered: 106 shared-memory vs the paper's 105, because one Kubernetes record carries both root-cause flags. The +1 exception is retained rather than repaired, so the verdict does not hide it.
 - **C2: partially supported.** The qualitative claim (the detector misses most blocking bugs) holds; the exact 2/21 rate does not transfer at this scale. The Week 4 extension (Section 5) shows why the precondition is fragile: one runnable background goroutine is enough to suppress detection in every tested cell.
-- **C3: supported as an annotation audit.** All 108 non-total cells across Tables 9–11 match; source classifications are not independently revalidated.
-- **C4: partially supported for reconstructed workloads.** Four observed non-blocking mechanisms have no target race warning, but the exact original 10/20 detector result is not reproduced. The differing cohort and workloads prevent a direct accuracy comparison.
+- **C3: partially supported for reconstructed workloads.** Four observed non-blocking mechanisms have no target race warning, but the exact original 10/20 detector result is not reproduced. The differing cohort and workloads prevent a direct accuracy comparison.
 
 ### 4.2 Gaps and their explanation
 
@@ -304,6 +302,10 @@ deadlock!`.
 | --- | ---: | ---: | ---: |
 | **A (natural)** | **3/8** | **3/8** | **0/8** |
 | **B (forced all-asleep)** | **7/8** | **7/8** | **0/8** |
+
+<img src="figures/extension_noise.png" alt="Figure R1: detected cases under background-goroutine noise" width="620">
+
+*Figure R1. Background-goroutine noise: detected cases per mode (eight cases per bar; three runs per cell). A = natural; B = forced all-asleep. The 0% bars mean no detector report, not absence of a bug.*
 
 The matrix contains 144 executions across 48 case/mode/noise cells: each detected cell
 is 3/3 and each non-detected cell is 0/3 in the recorded repetitions. `blocked` noise leaves both modes unchanged; `runnable` noise removes every
@@ -423,9 +425,9 @@ not merely the absence of application progress.
 | W3 | `dfa0976` | **1240026499 沈默**: b01 (`kubernetes#35672`) ListAndWatch resync goroutine-leak runtime case |
 | W3 | `31afe44` | **1240029367 邵杰**: Tables 6–7 audit, Table 8 reduced runtime subset, report skeleton |
 | W4 | `91a09df` | **1240029057 陈钰丰**: non-blocking audit and race-detector experiments |
-| W4 | current report commit | **1240029367 邵杰**: background-goroutine noise extension, Table 6 denominator correction, non-blocking integration and final report |
-
-`fe0be31` and `d7048d4` are 1240029057 陈钰丰's integration merges of 沈默's and 邵杰's W3 branches; they add no separate content claim.
+| W4 | `012b589` | **1240029367 邵杰**: background-goroutine noise extension, Table 6 denominator correction, non-blocking integration and final report |
+| W4 | `42167bb` | **1240029057 陈钰丰**: v1.0 integration: portable harnesses, reproducible README commands and final report updates |
+| W4 | `9eccb76` | **1240029367 邵杰**: final report integration: host hardware details and regenerated PDF |
 
 **AI usage statement.** The code skeleton was generated by AI; the content was populated and the results were statistically summarized by team members, with the final output then reviewed by AI. No generated text is presented as a runtime measurement: every reported number comes from executing this repository's own scripts, with commands and raw outputs retained under `results/`.
 
